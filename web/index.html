@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X 自动运营面板</title>
+<title>x-reply 控制面板</title>
 <style>
   :root{
     --bg:#0b0e14; --panel:#121722; --panel2:#161d2b; --line:#232c3d;
@@ -109,7 +109,7 @@
     <div class="brand">
       <div class="logo">X</div>
       <div>
-        <h1>X 自动运营面板</h1>
+        <h1>x-reply</h1>
         <div class="sub" id="subline">连接中…</div>
       </div>
     </div>
@@ -192,6 +192,80 @@
 const $ = (id) => document.getElementById(id);
 let logCursor = 0;
 let lastStatus = null;
+
+/* ---- 演示模式 (?demo=1) ----
+ * 用假数据渲染同样的界面，用来生成 README 截图 / 录演示，不会暴露真实账号。
+ */
+const DEMO = new URLSearchParams(location.search).has('demo');
+if (DEMO) {
+  const now = Date.now();
+  const iso = (m) => new Date(now - m * 60000).toISOString();
+  const demoStatus = {
+    now: new Date().toISOString(),
+    webVersion: 0,
+    worker: { running: true, phase: 'running', processed: 238, replied: 214, skipped: 23, failed: 1 },
+    net: { ok: true, port: 7897, exit: { country: 'KR', query: '203.0.113.42' }, x: { ok: true, code: 200, ms: 866 } },
+    browser: { running: true, loggedIn: true, tabs: 2 },
+    account: { handle: 'demo_user', lang: 'zh' },
+    models: {
+      deepseek: { model: 'DeepSeek-V4.1-Flash-Economy', ready: true },
+      glm: { model: 'glm-4.6v-flash', ready: true },
+    },
+    configMissing: [],
+    deai: { threshold: 30, maxAttempts: 3 },
+    risk: { dailyCap: 500, hourlyCap: 0, minGapSec: 10, maxGapSec: 28, restWindows: [] },
+    dryRun: false,
+    stats: { todayReplied: 214, todayDryRun: 0, todayFailed: 1, todaySkipped: 23, lastHourReplied: 22, totalRecords: 238 },
+  };
+  const demoRecords = [
+    { ts: iso(2), handle: '@alice_dev', lang: 'en', action: 'replied', score: 8,
+      text: 'the amount of people who think AI will replace engineers is wild. most of them have never shipped anything',
+      comment: 'shipping code and shipping prompts are different skills tbh' },
+    { ts: iso(6), handle: '@bob_cooks', lang: 'zh', action: 'replied', score: 14,
+      text: '今天试了个新菜谱 番茄牛腩小火炖了两个多小时', comment: '番茄炖久了确实香\n牛腩烂了才好吃' },
+    { ts: iso(9), handle: '@carol_ai', lang: 'zh', action: 'skipped', score: null,
+      text: '', reason: '纯视频帖（看不到内容）' },
+    { ts: iso(13), handle: '@dave_builds', lang: 'en', action: 'replied', score: 6,
+      text: 'just deleted 3 SaaS subscriptions I forgot about. 47 dollars a month gone. check yours',
+      comment: 'just checked mine, found two I forgot about' },
+    { ts: iso(18), handle: '@eve_reads', lang: 'zh', action: 'replied', score: 17,
+      text: '地铁上看到有人抱着猫 猫还戴着小墨镜 太可爱了',
+      comment: '猫比人还讲究\n这造型我给满分' },
+    { ts: iso(24), handle: '@frank_ml', lang: 'en', action: 'failed', score: null,
+      text: 'hot take: prompt engineering is just googling with extra steps',
+      reason: '点击发送后未能确认发布成功' },
+  ];
+  const demoLogs = [
+    '[14:19:02] worker 启动',
+    '[14:19:02] 清理了 1 个残留标签页',
+    '[14:19:08] 时间线已就绪',
+    '[14:19:12] 看帖 @alice_dev：the amount of people who think AI will replace...',
+    '[14:19:12]   语言 en（英文帖，用英文回）',
+    '[14:19:13]   1/3 评分 8/40 通过',
+    '[14:19:13]   点赞 ok',
+    '[14:19:19] ✅ 已回复 @alice_dev（评分 8）：shipping code and shipping prompts are different skills tbh',
+    '[14:19:34] 看帖 @bob_cooks：今天试了个新菜谱 番茄牛腩小火炖了两个多小时',
+    '[14:19:34]   文字已有 23 字，跳过看图省时间',
+    '[14:19:36]   1/3 评分 14/40 通过',
+    '[14:19:42] ✅ 已回复 @bob_cooks（评分 14）：番茄炖久了确实香 / 牛腩烂了才好吃',
+    '[14:19:55] 看帖 @carol_ai',
+    '[14:19:55] 跳过 @carol_ai —— 纯视频帖（看不到内容）',
+  ];
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async (url, opts) => {
+    const u = String(url);
+    const json = (obj) => new Response(JSON.stringify(obj), { headers: { 'Content-Type': 'application/json' } });
+    if (u.includes('/api/status')) return json(demoStatus);
+    if (u.includes('/api/records')) return json({ records: demoRecords });
+    if (u.includes('/api/logs')) {
+      const since = Number(new URL(u, location.origin).searchParams.get('since') || 0);
+      return json({ logs: since > 0 ? [] : demoLogs, total: demoLogs.length });
+    }
+    return origFetch(url, opts);
+  };
+  document.title = 'x-reply 面板（演示）';
+}
+
 
 function fmtTime(iso){
   if(!iso) return '—';
