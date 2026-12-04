@@ -1,0 +1,45 @@
+{
+  "deepseek": {
+    "baseURL": "https://ark.cn-beijing.volces.com/api/plan/v3",
+    "apiKey": "YOUR_API_KEY_HERE",
+    "model": "DeepSeek-V4.1-Flash-Economy",
+    "temperature": 0.95
+  },
+  "glm": {
+    "baseURL": "https://open.bigmodel.cn/api/paas/v4",
+    "apiKey": "YOUR_API_KEY_HERE",
+    "model": "glm-4.6v-flash",
+    "fallbackModels": [
+      "glm-4.1v-thinking-flash",
+      "glm-4.6v-flashx"
+    ],
+    "thinking": false
+  },
+  "proxy": {
+    "port": 7897
+  },
+  "account": {
+    "handle": "your_handle",
+    "lang": "zh"
+  },
+  "dryRun": true,
+  "browser": {
+    "debugPort": 9333,
+    "profileDir": "data/browser-profile",
+    "edgePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+  },
+  "deai": {
+    "threshold": 30,
+    "maxAttempts": 3,
+    "shortTextLen": 40,
+    "shortTextRelax": 10
+  },
+  "risk": {
+    "dailyCap": 50,
+    "hourlyCap": 0,
+    "minGapSec": 30,
+    "maxGapSec": 120,
+    "restWindows": []
+  },
+  "visionMinTextLen": 20
+}
