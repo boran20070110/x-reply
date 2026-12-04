@@ -9,6 +9,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { checkZh } from './zhuque.mjs';
 
 const SCRIPT = path.join(
   os.homedir(),
@@ -210,12 +211,19 @@ export async function gate(text, deaiCfg = {}, lang = 'zh') {
   const relax = deaiCfg.shortTextRelax ?? 10;
 
   let raw;
-  try {
-    raw = await rawCheck(text);
-  } catch (e) {
-    // 这里出错意味着检测器本身挂了，不是文本问题。必须留下现场，否则看记录只会看到 -1
-    console.error(`[gate] 检测失败 len=${text.length} text=${JSON.stringify(text.slice(0, 30))} err=${e.message}`);
-    return { pass: false, score: -1, threshold, problems: [`检测失败：${e.message}`], detail: null, error: true };
+  const engine = deaiCfg.engine || 'builtin';
+
+  if (engine === 'builtin') {
+    // 默认走内置 JS 实现：零依赖、无进程启动开销、跨平台
+    raw = checkZh(text);
+  } else {
+    // engine = 'python'：用外部脚本（需要 deai-promax skill），失败自动回落
+    try {
+      raw = await rawCheck(text);
+    } catch (e) {
+      console.error(`[gate] 外部脚本不可用，回落到内置实现：${e.message}`);
+      raw = checkZh(text);
+    }
   }
 
   const len = (text.match(/[\u4e00-\u9fa5]/g) || []).length;

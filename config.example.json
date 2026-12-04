@@ -29,6 +29,7 @@
     "edgePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
   },
   "deai": {
+    "engine": "builtin",
     "threshold": 30,
     "maxAttempts": 3,
     "shortTextLen": 40,

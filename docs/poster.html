@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:1600px; height:900px; overflow:hidden;
+    background:#0A0A0B;
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:#fff; position:relative;
+  }
+
+  /* 极淡的网格，增加质感但不抢注意力 */
+  .grid {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(ellipse 70% 60% at 30% 45%, #000 30%, transparent 75%);
+  }
+
+  .content { position:absolute; left:110px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; z-index:2; }
+
+  .tag {
+    display:inline-flex; align-items:center; gap:9px;
+    font-size:15px; letter-spacing:.22em; color:#6E7681;
+    font-weight:600; margin-bottom:44px;
+  }
+  .tag i { width:7px; height:7px; border-radius:50%; background:#3FB950; display:block;
+           box-shadow:0 0 14px rgba(63,185,80,.7); }
+
+  h1 {
+    font-size:104px; line-height:1.06; font-weight:700;
+    letter-spacing:-.035em; margin-bottom:34px;
+  }
+  h1 em { font-style:normal; color:#3FB950; }
+
+  .sub {
+    font-size:27px; line-height:1.6; color:#9BA3AE; font-weight:400;
+    letter-spacing:.005em; max-width:720px;
+  }
+  .sub b { color:#E6EDF3; font-weight:500; }
+
+  .foot {
+    position:absolute; left:110px; bottom:82px;
+    display:flex; align-items:center; gap:18px;
+    font-size:19px; color:#6E7681; letter-spacing:.04em;
+  }
+  .foot .dot { width:4px; height:4px; border-radius:50%; background:#30363D; }
+  .foot .repo { color:#E6EDF3; font-weight:500; letter-spacing:.02em; }
+
+  /* 右侧：对话气泡 + 打勾，表达「在回复，且通过了检测」 */
+  .art { position:absolute; right:96px; top:50%; transform:translateY(-50%); }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <div class="content">
+    <div class="tag"><i></i>OPEN SOURCE</div>
+    <h1>让 AI<br>替我回评论</h1>
+    <p class="sub">不调 API，<b>真的在点浏览器</b>。<br>每条评论先过一遍 AI 味检测，<b>不过就重写</b>。</p>
+  </div>
+
+  <div class="foot">
+    <span class="repo">x-reply</span>
+    <span class="dot"></span>
+    <span>github.com/yourname/x-reply</span>
+  </div>
+
+  <div class="art">
+    <svg width="420" height="420" viewBox="0 0 420 420" fill="none">
+      <!-- 对话气泡轮廓 -->
+      <path d="M210 62C302 62 366 118 366 190C366 262 302 318 210 318C186 318 163 314 143 307L72 338L92 274C74 250 54 222 54 190C54 118 118 62 210 62Z"
+            stroke="#2A3038" stroke-width="3" fill="none"/>
+      <!-- 打字中的三个点 -->
+      <circle cx="140" cy="190" r="13" fill="#30363D"/>
+      <circle cx="210" cy="190" r="13" fill="#30363D"/>
+      <circle cx="280" cy="190" r="13" fill="#3FB950">
+        <animate attributeName="opacity" values="1;.35;1" dur="2.2s" repeatCount="indefinite"/>
+      </circle>
+      <!-- 右上角通过标记 -->
+      <circle cx="368" cy="70" r="34" fill="#0A0A0B" stroke="#3FB950" stroke-width="3"/>
+      <path d="M352 70L364 82L385 59" stroke="#3FB950" stroke-width="5"
+            stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+  </div>
+</body>
+</html>

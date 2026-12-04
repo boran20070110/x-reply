@@ -268,6 +268,14 @@ server.listen(PORT, '127.0.0.1', () => {
   const msg = `\n  面板已启动  →  http://127.0.0.1:${PORT}\n`;
   process.stdout.write(msg);
   pushLog(`面板启动 端口 ${PORT}`);
+
+  // 新用户第一次跑最常见的情况：连配置文件都没建
+  const cfgFile = path.join(ROOT, 'config.json');
+  if (!fs.existsSync(cfgFile)) {
+    pushLog('⚠️ 未找到 config.json');
+    pushLog('   先执行：cp config.example.json config.json  然后填入 API Key');
+    return;
+  }
   const missing = checkConfig(config);
   if (missing.length) pushLog(`⚠️ 配置缺项：${missing.join(', ')}`);
 });
