@@ -24,6 +24,13 @@ const PORT = 7788;
 const results = [];
 const add = (level, name, detail) => results.push({ level, name, detail });
 
+/* 0. 平台检查 —— 这个项目是 Windows 桌面软件，跑在容器里会静默空转 */
+if (process.platform === 'win32') {
+  add('ok', '运行平台', 'Windows');
+} else {
+  add('bad', '运行平台', `${process.platform} —— 本项目需要 Windows 桌面，浏览器自动化在此环境无法真正工作`);
+}
+
 /* 1. Node 版本 */
 const major = Number(process.versions.node.split('.')[0]);
 if (major >= 22) add('ok', 'Node.js', `v${process.versions.node}`);
@@ -112,7 +119,15 @@ const warn = results.filter((r) => r.level === 'warn');
 console.log('\n  ' + '─'.repeat(56) + '\n');
 
 if (bad.length) {
-  console.log('  结论：BLOCKED —— 环境有问题，先修上面标 ✗ 的项\n');
+  const wrongPlatform = results.some((r) => r.name === '运行平台' && r.level === 'bad');
+  if (wrongPlatform) {
+    console.log('  结论：BLOCKED —— 当前不是 Windows 桌面环境\n');
+    console.log('  这个项目是本地桌面软件，需要真实图形界面和你本机的浏览器登录态。');
+    console.log('  在容器 / 服务器 / 沙箱里硬跑，面板能开但抓不到帖子、发不出评论。\n');
+    console.log('  请到用户自己的 Windows 电脑上再运行一次本脚本。\n');
+  } else {
+    console.log('  结论：BLOCKED —— 环境有问题，先修上面标 ✗ 的项\n');
+  }
   process.exit(2);
 } else if (warn.length) {
   console.log('  结论：NEEDS_CONFIG —— 环境没问题，但还缺配置\n');
