@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node scripts/server.mjs",
+    "doctor": "node scripts/doctor.mjs",
     "browser": "node scripts/browser-launch.mjs --visible",
     "launch": "node scripts/browser-launch.mjs",
     "netcheck": "node scripts/netcheck.mjs",

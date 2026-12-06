@@ -1,8 +1,8 @@
 {
   "deepseek": {
-    "baseURL": "https://ark.cn-beijing.volces.com/api/plan/v3",
+    "baseURL": "https://api.deepseek.com/v1",
     "apiKey": "YOUR_API_KEY_HERE",
-    "model": "DeepSeek-V4.1-Flash-Economy",
+    "model": "deepseek-chat",
     "temperature": 0.95
   },
   "glm": {
@@ -10,8 +10,7 @@
     "apiKey": "YOUR_API_KEY_HERE",
     "model": "glm-4.6v-flash",
     "fallbackModels": [
-      "glm-4.1v-thinking-flash",
-      "glm-4.6v-flashx"
+      "glm-4v-flash"
     ],
     "thinking": false
   },

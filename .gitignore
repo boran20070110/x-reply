@@ -2,3 +2,6 @@ config.json
 data/
 node_modules/
 *.log
+
+# 本地便利工具，不进仓库
+提交到GitHub.bat

@@ -9,11 +9,35 @@
 
 ---
 
-## 不想手动配置？
+## 想用 AI 帮你部署？
 
-把这个仓库的链接直接丢给你的 AI 助手（Claude Code / Cursor / WorkBuddy / 任何能读写文件和跑命令的 Agent），说一句「帮我部署这个」。
+把这个仓库交给你的 AI 助手（WorkBuddy / Claude Code / Cursor / 任何能读写文件跑命令的 Agent），**同时把下面这句话发给它**：
 
-它会读 [`AGENTS.md`](AGENTS.md) —— 一份写给 AI 的操作手册，包含环境检查、配置询问、启动验证、故障排查的完整流程。你只需要回答它几个问题（有没有 API Key、用不用代理）。
+```text
+帮我部署这个项目。
+1. 先读仓库里的 AGENTS.md
+2. 第一步运行 node scripts/doctor.mjs，把输出原样贴给我
+3. 按它的提示继续，需要我提供什么就问
+```
+
+**为什么要让它先跑 `doctor.mjs`**：这个项目启动后终端不会持续输出（面板是网页），AI 容易误判为「卡住」或「不能用」。体检脚本会给出明确结论：
+
+```
+✓ Node.js       v22.x
+✓ config.json   已找到
+! 配置完整性     缺：deepseek.apiKey, glm.apiKey
+✓ 端口 7788     空闲
+✓ AI 味检测     内置引擎正常
+
+结论：NEEDS_CONFIG —— 环境没问题，但还缺配置
+```
+
+三种结论：`READY` 可以跑、`NEEDS_CONFIG` 缺配置、`BLOCKED` 环境有问题。
+
+> [!IMPORTANT]
+> **启动后没有输出是正常的。** `node scripts/server.mjs` 跑起来之后，界面在 `http://127.0.0.1:7788`，不在终端里。看到 `面板已启动 → http://127.0.0.1:7788` 这一行就成功了，去浏览器打开它。
+
+如果你的 AI 不会自动读 `AGENTS.md`（WorkBuddy 这类任务型工具可能不会），**手动把这个文件的内容复制粘贴给它**。
 
 人肉部署的步骤在下面的[快速开始](#快速开始)。
 
@@ -125,7 +149,8 @@ node scripts/browser-launch.mjs
 
 | 字段 | 说明 |
 |---|---|
-| `deepseek.baseURL` | OpenAI 兼容端点。带不带 `/v1` 结尾都能自动处理 |
+| `deepseek.baseURL` | OpenAI 兼容端点。默认给的是 DeepSeek 官方（`https://api.deepseek.com/v1`）+ `deepseek-chat`。**如果你用火山引擎、硅基流动、月之暗面等，这里和 `model` 都要换成你账号对应的值**，模型名必须是你的账号真实存在的 |
+| `deepseek.model` | 注意：火山的「推理接入点」是一串 `ep-xxxx` 或自定义别名，不是 `deepseek-chat`，填错会报 model not found |
 | `deepseek.model` | 模型名。如果用的是推理模型，注意 `max_tokens` 要给够 |
 | `glm.model` + `fallbackModels` | 视觉模型降级链。免费档常 429，会依次换下一个 |
 | `proxy.port` | 本地代理端口。注意：**所有 HTTP 请求都走它**，不只是浏览器 |
